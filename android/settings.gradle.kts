@@ -20,7 +20,9 @@ pluginManagement {
 plugins {
     id("dev.flutter.flutter-plugin-loader") version "1.0.0"
     id("com.android.application") version "8.9.1" apply false
-    id("org.jetbrains.kotlin.android") version "2.1.0" apply false
+    // 2.2 rather than 2.1: firebase-auth 24.2 ships Kotlin 2.3 metadata, which
+    // a 2.1 compiler refuses to read ("incompatible version of Kotlin").
+    id("org.jetbrains.kotlin.android") version "2.2.20" apply false
 }
 
 include(":app")

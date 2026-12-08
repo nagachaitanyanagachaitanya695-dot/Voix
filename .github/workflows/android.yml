@@ -16,9 +16,9 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           # AGP 8 requires 17. Newer JDKs fail with an obscure Kotlin error
@@ -105,7 +105,7 @@ jobs:
              "$GITHUB_WORKSPACE/voix-${{ steps.name.outputs.sha }}.apk"
           ls -lh "$GITHUB_WORKSPACE"/voix-*.apk
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: voix-apk
           path: voix-*.apk
