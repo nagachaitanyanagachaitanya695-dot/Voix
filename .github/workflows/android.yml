@@ -105,7 +105,7 @@ jobs:
              "$GITHUB_WORKSPACE/voix-${{ steps.name.outputs.sha }}.apk"
           ls -lh "$GITHUB_WORKSPACE"/voix-*.apk
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: voix-apk
           path: voix-*.apk
