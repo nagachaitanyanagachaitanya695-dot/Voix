@@ -132,117 +132,128 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             final orbEnergy = _orbIn.value * (1 - _orbOut.value);
             final orbScale = 1.0 - 0.45 * _orbOut.value;
 
-            return Stack(
-              alignment: Alignment.center,
-              children: [
-                // ── Orb ──────────────────────────────────────────────
-                if (orbEnergy > 0.01)
-                  Transform.scale(
-                    scale: orbScale,
-                    child: EnergyOrb(
-                      size: orbSize,
-                      energy: orbEnergy,
-                      amplitude: 0.45 + 0.35 * _orbIn.value,
+            // Fill the screen, always.
+            //
+            // AuroraBackground hands its child loose constraints and puts it
+            // top-left, so a bare Stack shrinks to its largest child and
+            // centres nothing. The ignition flash is the only child that
+            // expands, so for its tenth of a second the Stack became
+            // full-screen and the mark dropped to the true centre, then
+            // snapped back to the corner when it ended — the logo visibly
+            // jumping around on launch.
+            return SizedBox.expand(
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  // ── Orb ──────────────────────────────────────────────
+                  if (orbEnergy > 0.01)
+                    Transform.scale(
+                      scale: orbScale,
+                      child: EnergyOrb(
+                        size: orbSize,
+                        energy: orbEnergy,
+                        amplitude: 0.45 + 0.35 * _orbIn.value,
+                      ),
                     ),
-                  ),
 
-                // ── Ignition flash at the hand-off ───────────────────
-                if (_flash.value > 0 && _flash.value < 1)
-                  IgnorePointer(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: RadialGradient(
-                          colors: [
-                            Colors.white.withValues(
-                              alpha: 0.55 *
-                                  (1 - (_flash.value * 2 - 1).abs()),
-                            ),
-                            Colors.transparent,
-                          ],
-                          stops: const [0.0, 0.7],
+                  // ── Ignition flash at the hand-off ───────────────────
+                  if (_flash.value > 0 && _flash.value < 1)
+                    IgnorePointer(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: RadialGradient(
+                            colors: [
+                              Colors.white.withValues(
+                                alpha:
+                                    0.55 * (1 - (_flash.value * 2 - 1).abs()),
+                              ),
+                              Colors.transparent,
+                            ],
+                            stops: const [0.0, 0.7],
+                          ),
                         ),
                       ),
                     ),
-                  ),
 
-                // ── Mark + wordmark ──────────────────────────────────
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Opacity(
-                      opacity: _logoDraw.value == 0 ? 0 : 1,
-                      child: Transform.scale(
-                        scale: 0.9 + 0.1 * _logoDraw.value,
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            // Outline draws itself…
-                            Opacity(
-                              opacity: 1 - _logoFill.value,
-                              child: VoixLogo(
-                                size: markSize,
-                                filled: false,
-                                drawProgress: _logoDraw.value,
-                                strokeScale: 0.9,
+                  // ── Mark + wordmark ──────────────────────────────────
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Opacity(
+                        opacity: _logoDraw.value == 0 ? 0 : 1,
+                        child: Transform.scale(
+                          scale: 0.9 + 0.1 * _logoDraw.value,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              // Outline draws itself…
+                              Opacity(
+                                opacity: 1 - _logoFill.value,
+                                child: VoixLogo(
+                                  size: markSize,
+                                  filled: false,
+                                  drawProgress: _logoDraw.value,
+                                  strokeScale: 0.9,
+                                ),
                               ),
-                            ),
-                            // …then the solid mark cross-fades in.
-                            Opacity(
-                              opacity: _logoFill.value,
-                              child: VoixLogo(
-                                size: markSize,
-                                filled: true,
+                              // …then the solid mark cross-fades in.
+                              Opacity(
+                                opacity: _logoFill.value,
+                                child: VoixLogo(
+                                  size: markSize,
+                                  filled: true,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                    SizedBox(height: markSize * 0.18),
-                    Opacity(
-                      opacity: _wordIn.value,
-                      child: Transform.translate(
-                        offset: Offset(0, 16 * (1 - _wordIn.value)),
-                        child: ShaderMask(
-                          blendMode: BlendMode.srcIn,
-                          shaderCallback: (b) => VoixGradients.brand
-                              .createShader(
-                                  Rect.fromLTWH(0, 0, b.width, b.height)),
+                      SizedBox(height: markSize * 0.18),
+                      Opacity(
+                        opacity: _wordIn.value,
+                        child: Transform.translate(
+                          offset: Offset(0, 16 * (1 - _wordIn.value)),
+                          child: ShaderMask(
+                            blendMode: BlendMode.srcIn,
+                            shaderCallback: (b) => VoixGradients.brand
+                                .createShader(
+                                    Rect.fromLTWH(0, 0, b.width, b.height)),
+                            child: Text(
+                              'Voix',
+                              style: TextStyle(
+                                fontFamily: 'PlusJakartaSans',
+                                fontSize: markSize * 0.42,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -1,
+                                color: Colors.white,
+                                height: 1.1,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Gap.h12,
+                      Opacity(
+                        opacity: _taglineIn.value,
+                        child: Transform.translate(
+                          offset: Offset(0, 12 * (1 - _taglineIn.value)),
                           child: Text(
-                            'Voix',
+                            'Your Personal AI Language Tutor',
+                            textAlign: TextAlign.center,
                             style: TextStyle(
                               fontFamily: 'PlusJakartaSans',
-                              fontSize: markSize * 0.42,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -1,
-                              color: Colors.white,
-                              height: 1.1,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: VoixPalette.darkTextSecondary,
+                              letterSpacing: 0.2,
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    Gap.h12,
-                    Opacity(
-                      opacity: _taglineIn.value,
-                      child: Transform.translate(
-                        offset: Offset(0, 12 * (1 - _taglineIn.value)),
-                        child: Text(
-                          'Your Personal AI Language Tutor',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: 'PlusJakartaSans',
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: VoixPalette.darkTextSecondary,
-                            letterSpacing: 0.2,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             );
           },
         ),
